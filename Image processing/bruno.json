@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Image processing",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

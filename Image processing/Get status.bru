@@ -1,0 +1,15 @@
+meta {
+  name: Get status
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:3000/api/upload/e745d276-1540-49d4-a892-a07333d8b345/status
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+}
