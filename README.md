@@ -50,9 +50,9 @@ To get this project up and running locally, follow these steps:
       ```
     - **Production Mode (build then start)**:
       `bash
-    npm run build
-    npm start
-    `
+npm run build
+npm start
+`
       The API server will start on `http://localhost:3000` (or your specified PORT).
 
 ### Environment Variables
@@ -299,7 +299,6 @@ This project is licensed under the MIT License.
 
 - **[Your Name Here]**
   - LinkedIn:(https://www.linkedin.com/in/opeyemi-eesuola-b80717b5/)
-  - Twitter: [Your Twitter Handle]
   - Portfolio:(https://portfolio-rho-sooty-63.vercel.app/)
 
 ---
