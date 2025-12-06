@@ -2,14 +2,14 @@ import { Worker } from "bullmq";
 import sharp from "sharp";
 import path from "path";
 import { ImageJobData } from "../queues/imageQueue";
-import { configDotenv } from "dotenv";
-configDotenv();
+import { uploadToMinio } from "../config/minioStorage";
 
 const redisConnection = {
   host: process.env.REDIS_HOST,
   port: Number(process.env.REDIS_PORT) || 16543,
   password: process.env.REDIS_PASSWORD,
 };
+
 
 export const jobStatuses = new Map<string, any>();
 
@@ -20,7 +20,6 @@ export const imageWorker = new Worker(
 
     console.log(`Processing job ${jobId} for file ${filename}`);
 
-    // Update status to processing
     jobStatuses.set(jobId, {
       status: "processing",
       progress: 0,
@@ -30,30 +29,43 @@ export const imageWorker = new Worker(
       const baseName = path.parse(filename).name;
       const processedDir = path.join(process.cwd(), "uploads", "processed");
 
-      // 1. Resize image
       const resizedPath = path.join(processedDir, `${baseName}_resized.jpg`);
       await sharp(originalPath)
         .resize(800, 600, { fit: "inside" })
         .toFile(resizedPath);
+
+   
+      const resizedUrl = await uploadToMinio(
+        resizedPath,
+        `processed/${baseName}_resized.jpg`,
+        "image/jpeg"
+      );
 
       jobStatuses.set(jobId, {
         status: "processing",
         progress: 33,
       });
 
-      // 2. Compress image
+      
       const compressedPath = path.join(
         processedDir,
         `${baseName}_compressed.jpg`
       );
       await sharp(originalPath).jpeg({ quality: 70 }).toFile(compressedPath);
 
+      
+      const compressedUrl = await uploadToMinio(
+        compressedPath,
+        `processed/${baseName}_compressed.jpg`,
+        "image/jpeg"
+      );
+
       jobStatuses.set(jobId, {
         status: "processing",
         progress: 66,
       });
 
-      // 3. Generate thumbnail
+      
       const thumbnailPath = path.join(
         processedDir,
         `${baseName}_thumbnail.jpg`
@@ -62,15 +74,28 @@ export const imageWorker = new Worker(
         .resize(150, 150, { fit: "cover" })
         .toFile(thumbnailPath);
 
-      // Mark as completed
+      
+      const thumbnailUrl = await uploadToMinio(
+        thumbnailPath,
+        `processed/${baseName}_thumbnail.jpg`,
+        "image/jpeg"
+      );
+
+      
+      const originalUrl = await uploadToMinio(
+        originalPath,
+        `original/${filename}`
+      );
+
+    
       const result = {
         status: "completed",
         progress: 100,
         files: {
-          original: `/uploads/original/${filename}`,
-          resized: `/uploads/processed/${baseName}_resized.jpg`,
-          compressed: `/uploads/processed/${baseName}_compressed.jpg`,
-          thumbnail: `/uploads/processed/${baseName}_thumbnail.jpg`,
+          original: originalUrl,
+          resized: resizedUrl,
+          compressed: compressedUrl,
+          thumbnail: thumbnailUrl,
         },
       };
 
